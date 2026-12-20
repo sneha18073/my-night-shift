@@ -1,0 +1,10 @@
+{
+  "name": "night-shift",
+  "version": "1.0.0",
+  "description": "A small Node.js starter project",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "start": "node index.js"
+  }
+}
