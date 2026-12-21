@@ -1,10 +1,24 @@
 {
   "name": "night-shift",
   "version": "1.0.0",
-  "description": "A small Node.js starter project",
-  "main": "index.js",
+  "description": "Omega agent team: a scout and an updater that run a dependency night watch",
+  "type": "module",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "node index.js"
+    "setup:app": "npm install --prefix sample-app",
+    "start": "node src/index.mjs tick",
+    "scout": "node src/index.mjs scout",
+    "update": "node src/index.mjs update",
+    "status": "node src/index.mjs status",
+    "test": "node --test --test-isolation=none test/",
+    "test:app": "npm test --prefix sample-app"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-memory": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0"
   }
 }

@@ -1,0 +1,15 @@
+{
+  "name": "sample-app",
+  "version": "1.0.0",
+  "description": "Tiny app with deliberately old dependencies for the night watch agents",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test --test-isolation=none"
+  },
+  "dependencies": {
+    "lodash": "4.17.15",
+    "ms": "2.0.0",
+    "semver": "5.7.1"
+  }
+}
