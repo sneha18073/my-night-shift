@@ -14,3 +14,5 @@ npm start
 ```
 
 This prints `Night Shift ready`.
+
+Built for the WeMakeDevs Night Shift hackathon.
