@@ -13,6 +13,8 @@
     "scout": "node src/index.mjs scout",
     "update": "node src/index.mjs update",
     "status": "node src/index.mjs status",
+    "watch": "node src/index.mjs watch",
+    "reset-demo": "node src/reset-demo.mjs",
     "test": "node --test --test-isolation=none test/",
     "test:app": "npm test --prefix sample-app"
   },

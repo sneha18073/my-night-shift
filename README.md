@@ -28,6 +28,8 @@ npm start                # one night-watch pass: scout, then update everything q
 npm run scout            # scout only
 npm run update           # updater only (works through the saved queue)
 npm run status           # print tonight's queue, done and failed lists
+npm run watch            # long-running mode: scout and update every 10 minutes (Ctrl+C to stop)
+npm run reset-demo       # restore sample-app/ to its old versions and clear saved progress
 npm test                 # unit tests for the agents' code
 npm run test:app         # the sample app's own test
 ```
@@ -45,6 +47,19 @@ Run a pass every 15 minutes so a missed night is picked up by the next tick. A s
 ```
 
 On Windows, create a Task Scheduler task that runs `npm.cmd start` in this folder.
+
+## Long run (unattended)
+
+```sh
+npm run watch
+```
+
+- One process wakes up every 10 minutes, scouts `sample-app/` for outdated packages, and hands any it finds to the updater.
+- Each cycle writes a timestamped line to `runs/`. A cycle with nothing to do logs `heartbeat: nothing to do`.
+- Ctrl+C stops it after the current step. A long npm install can delay the stop until that install finishes. Saved progress is kept either way.
+- Restarting `npm run watch` resumes from the last saved step. Set `WATCH_INTERVAL_MINUTES` to change the 10-minute wake-up.
+- When a night ends, and when the watch stops, `runs/morning-report.md` is written: what was updated, what was rolled back, problems, and what needs your attention. If the machine dies before a night ends, no final report is written for it.
+- `npm run reset-demo` restores `sample-app/` to its old versions and clears saved progress so you can repeat the demo. Run logs are kept.
 
 ## Crash safety
 
@@ -74,6 +89,9 @@ Every process start writes `runs/run-<timestamp>-<pid>.log`. Each line has an IS
 | `src/workflows.mjs` | The Omega workflows: tool steps only |
 | `src/tools.mjs` | The plain-code tools: scout, snapshot, update, test, record |
 | `src/durable.mjs` | Checkpoint saving and resume |
+| `src/watch.mjs` | Long-running mode: the 10-minute cycle |
+| `src/report.mjs` | `runs/morning-report.md` |
+| `src/reset-demo.mjs` | Restores the sample app for a repeat demo |
 | `src/state.mjs`, `src/night.mjs` | Progress file and nightly rollover |
 | `src/npm.mjs`, `src/logger.mjs`, `src/config.mjs` | npm calls, run logs, settings |
 | `sample-app/` | Small app with old `lodash`, `ms` and `semver`, plus one test |

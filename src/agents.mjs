@@ -1,11 +1,12 @@
 import { runDurably, savedInput } from './durable.mjs';
+import { clearInterrupt, interruptRequested } from './npm.mjs';
 import { bumpAttempts, failPackage, nextPending } from './state.mjs';
 import { scoutWorkflow, updateWorkflow } from './workflows.mjs';
 
 /** Scout: list outdated packages once per night. */
-export async function runScout(context) {
+export async function runScout(context, { force = false } = {}) {
   const { store, log, tools, stateDir } = context;
-  if (store.read()?.scout.status === 'done' && !savedInput(stateDir, 'scout')) {
+  if (!force && store.read()?.scout.status === 'done' && !savedInput(stateDir, 'scout')) {
     log('scout', 'skip', 'already scouted tonight');
     return { skipped: true };
   }
@@ -41,12 +42,19 @@ function handleFailedRun(context, pkg) {
 export async function runUpdater(context) {
   const { log, tools, stateDir } = context;
   const outcomes = [];
-  for (let pkg = choosePackage(context); pkg; pkg = choosePackage(context)) {
+  for (let pkg = choosePackage(context); pkg && !context.shouldStop?.(); pkg = choosePackage(context)) {
     log('updater', 'package', `working on ${pkg}`);
+    clearInterrupt();
     const result = await runDurably({ agent: 'updater', workflow: updateWorkflow(), input: { pkg }, tools, stateDir, log });
     if (result.ok) {
       outcomes.push({ pkg, outcome: 'processed' });
       continue;
+    }
+    // An interrupted step is neither done nor failed: its checkpoint stays, so the next run resumes it.
+    if (interruptRequested()) {
+      log('updater', 'interrupted', `${pkg} was interrupted; its saved step will run again on restart`);
+      outcomes.push({ pkg, outcome: 'interrupted' });
+      break;
     }
     const outcome = handleFailedRun(context, pkg);
     outcomes.push({ pkg, outcome });

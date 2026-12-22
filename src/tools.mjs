@@ -1,8 +1,17 @@
 import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tool } from '@future-agi/omega-core';
-import { assertPackageName, installFromLock, installLatest, listOutdated, runTests, tail } from './npm.mjs';
-import { completePackage, failPackage } from './state.mjs';
+import {
+  assertPackageName,
+  InterruptedError,
+  installFromLock,
+  installLatest,
+  interruptRequested,
+  listOutdated,
+  runTests,
+  tail
+} from './npm.mjs';
+import { addNewPackages, completePackage, failPackage } from './state.mjs';
 
 const TRACKED_FILES = ['package.json', 'package-lock.json'];
 
@@ -45,14 +54,15 @@ export function createTools({ appDir, stateDir, store, log, config, now = () => 
     inputSchema: {},
     execute: () => {
       const outdated = listOutdated(appDir, timeout);
+      let fresh = [];
       store.update((state) => {
-        state.queue = outdated;
+        fresh = addNewPackages(state, outdated);
         state.scout = { status: 'done', finishedAt: now().toISOString() };
       });
-      log('scout', 'scout_outdated', `found ${outdated.length} outdated package(s)`, {
-        packages: outdated.map((item) => `${item.name} ${item.current} -> ${item.latest}`)
+      log('scout', 'scout_outdated', `found ${fresh.length} new outdated package(s)`, {
+        packages: fresh.map((item) => `${item.name} ${item.current} -> ${item.latest}`)
       });
-      return { count: outdated.length, packages: outdated };
+      return { count: fresh.length, packages: fresh };
     }
   });
 
@@ -72,7 +82,15 @@ export function createTools({ appDir, stateDir, store, log, config, now = () => 
     description: 'Install the latest version of one package.',
     inputSchema: { pkg: 'string' },
     execute: ({ pkg }) => {
+      // A retry after an interrupt must not start another install.
+      if (interruptRequested()) {
+        throw new InterruptedError(`update of ${pkg} skipped: the run was interrupted`);
+      }
       const result = installLatest(appDir, pkg, timeout);
+      if (result.interrupted) {
+        log('updater', 'update_package', `install of ${pkg} interrupted; it will run again on restart`);
+        throw new InterruptedError(`npm install ${pkg}@latest was interrupted`);
+      }
       if (result.error || result.status !== 0) {
         log('updater', 'update_package', `npm install failed for ${pkg}`, { status: result.status });
         throw new Error(`npm install ${pkg}@latest failed: ${result.error ?? tail(result.stderr)}`);
@@ -88,6 +106,10 @@ export function createTools({ appDir, stateDir, store, log, config, now = () => 
     inputSchema: { pkg: 'string' },
     execute: ({ pkg }) => {
       const result = runTests(appDir, timeout);
+      if (result.interrupted) {
+        log('updater', 'run_tests', `tests interrupted after updating ${pkg}; it will run again on restart`);
+        throw new InterruptedError(`npm test was interrupted after updating ${pkg}`);
+      }
       const passed = result.status === 0 && !result.error;
       log('updater', 'run_tests', `tests ${passed ? 'passed' : 'FAILED'} after updating ${pkg}`, {
         exitCode: result.status,

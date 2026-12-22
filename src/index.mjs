@@ -1,4 +1,6 @@
 import { archiveIfNewNight, prepareState, summarize } from './night.mjs';
+import { writeMorningReport } from './report.mjs';
+import { runWatch } from './watch.mjs';
 import { runScout, runUpdater } from './agents.mjs';
 import { config } from './config.mjs';
 import { createLogger } from './logger.mjs';
@@ -6,7 +8,7 @@ import { createTools } from './tools.mjs';
 import { join } from 'node:path';
 import { createStateStore } from './state.mjs';
 
-const COMMANDS = ['tick', 'scout', 'update', 'status'];
+const COMMANDS = ['tick', 'scout', 'update', 'status', 'watch'];
 
 function buildContext() {
   const { file, log } = createLogger(config.runsDir);
@@ -16,6 +18,23 @@ function buildContext() {
   return context;
 }
 
+/** Long-running mode: one process, one timer. Ctrl+C stops it after the current step. */
+async function watch(context) {
+  const stop = new AbortController();
+  const onInterrupt = () => {
+    context.log('watch', 'stop', 'Ctrl+C received: stopping after the current step');
+    stop.abort();
+  };
+  process.once('SIGINT', onInterrupt);
+  try {
+    await runWatch({ ...context, shouldStop: () => stop.signal.aborted, signal: stop.signal });
+  } finally {
+    process.removeListener('SIGINT', onInterrupt);
+  }
+  console.log(`log: ${context.logFile}`);
+  return 0;
+}
+
 async function main(command) {
   const context = buildContext();
   const { store, log } = context;
@@ -23,8 +42,13 @@ async function main(command) {
     console.log(JSON.stringify(summarize(store.read()), null, 2));
     return 0;
   }
+  if (command === 'watch') {
+    return watch(context);
+  }
   log('main', 'start', `command ${command}`);
-  archiveIfNewNight(store, config.stateDir, log);
+  archiveIfNewNight(store, config.stateDir, log, undefined, (state) =>
+    writeMorningReport(config.runsDir, state, { final: true })
+  );
   prepareState(store);
   if (command === 'tick' || command === 'scout') {
     await runScout(context);

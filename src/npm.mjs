@@ -26,17 +26,54 @@ export function findNpmCli() {
   return found;
 }
 
+/** Thrown when a Ctrl+C or a kill stops a step. The step is not done and not failed: it runs again on restart. */
+export class InterruptedError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'InterruptedError';
+  }
+}
+
+// 0xC000013A (STATUS_CONTROL_C_EXIT), as Node reports it unsigned and as a signed 32-bit value.
+const INTERRUPT_EXIT_CODES = new Set([3221225786, -1073741510]);
+const INTERRUPT_SIGNALS = new Set(['SIGINT', 'SIGTERM']);
+
+let interruptSeen = false;
+
+/** True once an npm step in the current workflow run was interrupted. */
+export function interruptRequested() {
+  return interruptSeen;
+}
+
+export function clearInterrupt() {
+  interruptSeen = false;
+}
+
+/** A timeout also ends with SIGTERM, but it is a real failure, so only a run without an error counts. */
+function wasInterrupted(result) {
+  if (result.error) {
+    return false;
+  }
+  return INTERRUPT_EXIT_CODES.has(result.status) || INTERRUPT_SIGNALS.has(result.signal);
+}
+
 export function runNpm(args, cwd, timeoutMs) {
   const result = spawnSync(process.execPath, [findNpmCli(), ...args], {
     cwd,
     encoding: 'utf8',
     timeout: timeoutMs
   });
+  const interrupted = wasInterrupted(result);
+  if (interrupted) {
+    interruptSeen = true;
+  }
   return {
     status: result.status ?? -1,
+    signal: result.signal ?? null,
     stdout: result.stdout ?? '',
     stderr: result.stderr ?? '',
-    error: result.error?.message ?? null
+    error: result.error?.message ?? null,
+    interrupted
   };
 }
 

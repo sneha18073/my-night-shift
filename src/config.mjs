@@ -23,5 +23,6 @@ export const config = {
   stateDir: fromRoot(process.env.STATE_DIR, 'state'),
   runsDir: fromRoot(process.env.RUNS_DIR, 'runs'),
   maxAttempts: positiveInt(process.env.MAX_ATTEMPTS, 3),
-  npmTimeoutMs: positiveInt(process.env.NPM_TIMEOUT_MS, 300_000)
+  npmTimeoutMs: positiveInt(process.env.NPM_TIMEOUT_MS, 300_000),
+  watchIntervalMs: positiveInt(process.env.WATCH_INTERVAL_MINUTES, 10) * 60_000
 };

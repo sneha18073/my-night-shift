@@ -28,12 +28,30 @@ export function newState(night) {
     queue: [],
     done: [],
     failed: [],
+    problems: [],
     attempts: {}
   };
 }
 
 export function nextPending(state) {
   return state.queue[0] ?? null;
+}
+
+/** Queue only packages not already queued, done or failed tonight, so a re-scan never repeats work. */
+export function addNewPackages(state, outdated) {
+  const seen = new Set([
+    ...state.queue.map((item) => item.name),
+    ...state.done.map((item) => item.name),
+    ...state.failed.map((item) => item.name)
+  ]);
+  const fresh = outdated.filter((item) => !seen.has(item.name));
+  state.queue.push(...fresh);
+  return fresh;
+}
+
+export function recordProblem(state, message, at) {
+  state.problems = [...(state.problems ?? []), { message, at }];
+  return state;
 }
 
 function withoutPackage(state, name) {

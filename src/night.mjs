@@ -7,11 +7,12 @@ export function tonight(now = new Date()) {
 }
 
 /** A saved state from an earlier night is archived once its queue is empty; unfinished work carries on. */
-export function archiveIfNewNight(store, stateDir, log, night = tonight()) {
+export function archiveIfNewNight(store, stateDir, log, night = tonight(), onArchive = () => undefined) {
   const state = store.read();
   if (!state || state.night === night || state.queue.length > 0) {
     return false;
   }
+  onArchive(state);
   renameSync(store.file, join(stateDir, `night-watch-${state.night}.json`));
   log('main', 'archive', `archived finished night ${state.night}`);
   return true;
