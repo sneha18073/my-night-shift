@@ -2,7 +2,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { runScout, runUpdater } from './agents.mjs';
 import { archiveIfNewNight, prepareState } from './night.mjs';
 import { writeMorningReport } from './report.mjs';
-import { recordProblem } from './state.mjs';
+import { runSonarStep } from './sonar.mjs';
+import { recordGateSkip, recordProblem } from './state.mjs';
 
 function recordFailure(context, message) {
   context.store.update((state) => recordProblem(state, message, new Date().toISOString()));
@@ -20,6 +21,7 @@ async function runCycle(context, cycle) {
   if (scouted.ok === false) {
     recordFailure(context, `scout failed in cycle ${cycle}; it will run again next cycle`);
   }
+  const sonar = await runSonarStep(context);
   const queued = store.read().queue;
   if (queued.length === 0) {
     log('watch', 'heartbeat', 'nothing to do');
@@ -28,6 +30,12 @@ async function runCycle(context, cycle) {
   log('watch', 'work', `${queued.length} package(s) queued for the updater`, {
     packages: queued.map((item) => item.name)
   });
+  if (sonar.skipUpdater) {
+    log('watch', 'skip_updater', `${sonar.reason}; ${queued.length} package(s) stay queued`);
+    store.update((state) => recordGateSkip(state, sonar.reason, new Date().toISOString()));
+    writeMorningReport(config.runsDir, store.read(), { final: false });
+    return;
+  }
   await runUpdater(context);
 }
 

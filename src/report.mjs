@@ -22,6 +22,11 @@ export function buildMorningReport(state, { final, now = new Date() }) {
   const attention = [
     ...rolledBack.map((item) => `${item.name}: its tests fail on the new version. Fix the code or hold this version back.`),
     ...otherFailures.map((item) => `${item.name}: ${item.reason}. Check the run log.`),
+    ...(state.gateSkips
+      ? [
+          `${state.gateSkips.reason}. The updater was skipped in ${state.gateSkips.count} cycle(s), most recently at ${state.gateSkips.lastAt}. Fix the failing conditions on SonarCloud.`
+        ]
+      : []),
     ...state.queue.map((item) => `${item.name}: still queued, not yet tried.`),
     ...(problems.length > 0 ? ['Look at the problems listed above.'] : [])
   ];

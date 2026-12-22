@@ -54,6 +54,13 @@ export function recordProblem(state, message, at) {
   return state;
 }
 
+/** Remember that the quality gate kept the updater from running. One counter per night, not one entry per cycle. */
+export function recordGateSkip(state, reason, at) {
+  const previous = state.gateSkips ?? { count: 0, firstAt: at };
+  state.gateSkips = { count: previous.count + 1, firstAt: previous.firstAt, lastAt: at, reason };
+  return state;
+}
+
 function withoutPackage(state, name) {
   return state.queue.filter((item) => item.name !== name);
 }

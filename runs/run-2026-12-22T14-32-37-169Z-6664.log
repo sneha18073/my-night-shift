@@ -1,0 +1,79 @@
+2026-12-22T14:32:37.173Z [watch] start: watching every 1 minute(s)
+2026-12-22T14:32:37.174Z [watch] cycle: cycle 1 started
+2026-12-22T14:32:37.181Z [scout] start: starting workflow {"input":{}}
+2026-12-22T14:32:37.190Z [scout] checkpoint: saved after_superstep at superstep 0 {"next":["scout"]}
+2026-12-22T14:33:12.076Z [scout] scout_outdated: found 3 new outdated package(s) {"packages":["lodash 4.17.15 -> 4.18.1","ms 2.0.0 -> 2.1.3","semver 5.7.1 -> 7.8.6"]}
+2026-12-22T14:33:12.078Z [scout] checkpoint: saved after_superstep at superstep 1 {"next":["final"]}
+2026-12-22T14:33:12.080Z [scout] checkpoint: saved after_superstep at superstep 2 {"next":[]}
+2026-12-22T14:33:12.082Z [scout] checkpoint: saved finished at superstep 2 {"next":[]}
+2026-12-22T14:33:12.083Z [scout] finish: workflow succeeded
+2026-12-22T14:33:12.647Z [sonar] gate: quality gate status: OK {"branch":"main"}
+2026-12-22T14:33:12.648Z [sonar] condition: new_reliability_rating: OK {"metric":"new_reliability_rating","status":"OK","comparator":"GT","threshold":"1","actual":"1"}
+2026-12-22T14:33:12.649Z [sonar] condition: new_security_rating: OK {"metric":"new_security_rating","status":"OK","comparator":"GT","threshold":"1","actual":"1"}
+2026-12-22T14:33:12.649Z [sonar] condition: new_maintainability_rating: OK {"metric":"new_maintainability_rating","status":"OK","comparator":"GT","threshold":"1","actual":"1"}
+2026-12-22T14:33:12.649Z [sonar] condition: new_duplicated_lines_density: OK {"metric":"new_duplicated_lines_density","status":"OK","comparator":"GT","threshold":"3","actual":"0.0"}
+2026-12-22T14:33:12.649Z [sonar] condition: new_security_hotspots_reviewed: OK {"metric":"new_security_hotspots_reviewed","status":"OK","comparator":"LT","threshold":"100","actual":"100.0"}
+2026-12-22T14:33:12.650Z [sonar] issues: 0 open issue(s) {"total":0}
+2026-12-22T14:33:12.652Z [watch] work: 3 package(s) queued for the updater {"packages":["lodash","ms","semver"]}
+2026-12-22T14:33:12.652Z [updater] package: working on lodash
+2026-12-22T14:33:12.654Z [updater] start: starting workflow {"input":{"pkg":"lodash"}}
+2026-12-22T14:33:12.656Z [updater] checkpoint: saved after_superstep at superstep 0 {"next":["snapshot"]}
+2026-12-22T14:33:12.656Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:33:17.674Z [updater] snapshot_app: backed up files for lodash
+2026-12-22T14:33:17.676Z [updater] checkpoint: saved after_superstep at superstep 1 {"next":["update"]}
+2026-12-22T14:33:17.676Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:33:24.361Z [updater] update_package: installed lodash@latest
+2026-12-22T14:33:24.364Z [updater] checkpoint: saved after_superstep at superstep 2 {"next":["test"]}
+2026-12-22T14:33:24.365Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:33:29.840Z [updater] run_tests: tests passed after updating lodash {"exitCode":0}
+2026-12-22T14:33:29.842Z [updater] checkpoint: saved after_superstep at superstep 3 {"next":["record"]}
+2026-12-22T14:33:29.842Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:33:34.852Z [updater] record_result: recorded lodash as done
+2026-12-22T14:33:34.854Z [updater] checkpoint: saved after_superstep at superstep 4 {"next":["final"]}
+2026-12-22T14:33:34.854Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:33:39.875Z [updater] checkpoint: saved after_superstep at superstep 5 {"next":[]}
+2026-12-22T14:33:39.876Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:33:44.884Z [updater] checkpoint: saved finished at superstep 5 {"next":[]}
+2026-12-22T14:33:44.885Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:33:49.889Z [updater] finish: workflow succeeded
+2026-12-22T14:33:49.891Z [updater] package: working on ms
+2026-12-22T14:33:49.892Z [updater] start: starting workflow {"input":{"pkg":"ms"}}
+2026-12-22T14:33:49.895Z [updater] checkpoint: saved after_superstep at superstep 0 {"next":["snapshot"]}
+2026-12-22T14:33:49.895Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:33:54.901Z [updater] snapshot_app: backed up files for ms
+2026-12-22T14:33:54.903Z [updater] checkpoint: saved after_superstep at superstep 1 {"next":["update"]}
+2026-12-22T14:33:54.903Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:34:00.489Z [updater] update_package: installed ms@latest
+2026-12-22T14:34:00.491Z [updater] checkpoint: saved after_superstep at superstep 2 {"next":["test"]}
+2026-12-22T14:34:00.492Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:34:05.945Z [updater] run_tests: tests passed after updating ms {"exitCode":0}
+2026-12-22T14:34:05.948Z [updater] checkpoint: saved after_superstep at superstep 3 {"next":["record"]}
+2026-12-22T14:34:05.948Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:34:10.963Z [updater] record_result: recorded ms as done
+2026-12-22T14:34:10.965Z [updater] checkpoint: saved after_superstep at superstep 4 {"next":["final"]}
+2026-12-22T14:34:10.965Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:34:15.978Z [updater] checkpoint: saved after_superstep at superstep 5 {"next":[]}
+2026-12-22T14:34:15.979Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:34:20.996Z [updater] checkpoint: saved finished at superstep 5 {"next":[]}
+2026-12-22T14:34:20.996Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:34:26.007Z [updater] finish: workflow succeeded
+2026-12-22T14:34:26.009Z [updater] package: working on semver
+2026-12-22T14:34:26.010Z [updater] start: starting workflow {"input":{"pkg":"semver"}}
+2026-12-22T14:34:26.012Z [updater] checkpoint: saved after_superstep at superstep 0 {"next":["snapshot"]}
+2026-12-22T14:34:26.012Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:34:31.027Z [updater] snapshot_app: backed up files for semver
+2026-12-22T14:34:31.029Z [updater] checkpoint: saved after_superstep at superstep 1 {"next":["update"]}
+2026-12-22T14:34:31.030Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:34:36.702Z [updater] update_package: installed semver@latest
+2026-12-22T14:34:36.705Z [updater] checkpoint: saved after_superstep at superstep 2 {"next":["test"]}
+2026-12-22T14:34:36.705Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:34:42.244Z [updater] run_tests: tests passed after updating semver {"exitCode":0}
+2026-12-22T14:34:42.247Z [updater] checkpoint: saved after_superstep at superstep 3 {"next":["record"]}
+2026-12-22T14:34:42.247Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:34:47.256Z [updater] record_result: recorded semver as done
+2026-12-22T14:34:47.259Z [updater] checkpoint: saved after_superstep at superstep 4 {"next":["final"]}
+2026-12-22T14:34:47.259Z [updater] pause: pause: waiting 5 s (demo)
+2026-12-22T14:34:49.179Z [watch] stop: Ctrl+C received: stopping after the current step
+2026-12-22T14:34:49.183Z [updater] interrupted: interrupted during the demo pause; the saved step will run again on restart
+2026-12-22T14:34:49.184Z [updater] interrupted: semver was interrupted; its saved step will run again on restart
+2026-12-22T14:34:49.187Z [watch] stop: stopped after 1 cycle(s); progress is saved
