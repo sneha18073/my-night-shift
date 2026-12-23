@@ -56,7 +56,9 @@ npm run watch
 
 - One process wakes up every 10 minutes, scouts `sample-app/` for outdated packages, and hands any it finds to the updater.
 - Each cycle writes a timestamped line to `runs/`. A cycle with nothing to do logs `heartbeat: nothing to do`.
+- Each cycle, after the scout and before the updater, it checks SonarCloud (project `sneha18073_my-night-shift`, branch `main`; 10 second timeout per request, no login or paid calls). It logs the quality gate status, each gate condition and the open issue count. If the gate status is `ERROR`, the updater is skipped for that cycle, the reason is logged, and `runs/morning-report.md` lists it under Needs your attention. If a request fails or times out, that is logged and the cycle carries on as normal.
 - Ctrl+C stops it after the current step. A long npm install can delay the stop until that install finishes. Saved progress is kept either way.
+- Optional demo pause: set `STEP_DELAY_SECONDS` (0 to 60, default 0 = off; a larger value is cut to 60, an invalid one means 0) and the updater waits that many seconds after each saved checkpoint, logging `pause: waiting N s (demo)`. Ctrl+C or SIGTERM ends the wait at once and stops the run before its next step. The package is not recorded as done or failed, and the saved step runs again on restart. With the variable unset nothing changes. For example, in PowerShell: `$env:STEP_DELAY_SECONDS='5'; npm run watch`.
 - Restarting `npm run watch` resumes from the last saved step. Set `WATCH_INTERVAL_MINUTES` to change the 10-minute wake-up.
 - When a night ends, and when the watch stops, `runs/morning-report.md` is written: what was updated, what was rolled back, problems, and what needs your attention. If the machine dies before a night ends, no final report is written for it.
 - `npm run reset-demo` restores `sample-app/` to its old versions and clears saved progress so you can repeat the demo. Run logs are kept.
@@ -90,6 +92,8 @@ Every process start writes `runs/run-<timestamp>-<pid>.log`. Each line has an IS
 | `src/tools.mjs` | The plain-code tools: scout, snapshot, update, test, record |
 | `src/durable.mjs` | Checkpoint saving and resume |
 | `src/watch.mjs` | Long-running mode: the 10-minute cycle |
+| `src/sonar.mjs` | SonarCloud quality gate and open issue check, run each watch cycle |
+| `src/pause.mjs` | The optional `STEP_DELAY_SECONDS` demo pause |
 | `src/report.mjs` | `runs/morning-report.md` |
 | `src/reset-demo.mjs` | Restores the sample app for a repeat demo |
 | `src/state.mjs`, `src/night.mjs` | Progress file and nightly rollover |

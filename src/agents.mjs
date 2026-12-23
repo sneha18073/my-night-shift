@@ -40,18 +40,27 @@ function handleFailedRun(context, pkg) {
 
 /** Updater: one package at a time, until the queue is empty or a package needs a later retry. */
 export async function runUpdater(context) {
-  const { log, tools, stateDir } = context;
+  const { log, tools, stateDir, config } = context;
   const outcomes = [];
   for (let pkg = choosePackage(context); pkg && !context.shouldStop?.(); pkg = choosePackage(context)) {
     log('updater', 'package', `working on ${pkg}`);
     clearInterrupt();
-    const result = await runDurably({ agent: 'updater', workflow: updateWorkflow(), input: { pkg }, tools, stateDir, log });
+    const result = await runDurably({
+      agent: 'updater',
+      workflow: updateWorkflow(),
+      input: { pkg },
+      tools,
+      stateDir,
+      log,
+      pauseSeconds: config?.stepDelaySeconds ?? 0,
+      interruptSignal: context.signal
+    });
     if (result.ok) {
       outcomes.push({ pkg, outcome: 'processed' });
       continue;
     }
     // An interrupted step is neither done nor failed: its checkpoint stays, so the next run resumes it.
-    if (interruptRequested()) {
+    if (result.interrupted || interruptRequested()) {
       log('updater', 'interrupted', `${pkg} was interrupted; its saved step will run again on restart`);
       outcomes.push({ pkg, outcome: 'interrupted' });
       break;

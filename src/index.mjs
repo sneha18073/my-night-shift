@@ -25,11 +25,21 @@ async function watch(context) {
     context.log('watch', 'stop', 'Ctrl+C received: stopping after the current step');
     stop.abort();
   };
+  // SIGTERM is only caught while the demo pause is on, so without it the signal behaves exactly as before.
+  const onTerminate = () => {
+    context.log('watch', 'stop', 'SIGTERM received: stopping after the current step');
+    stop.abort();
+  };
+  const catchSigterm = context.config.stepDelaySeconds > 0;
   process.once('SIGINT', onInterrupt);
+  if (catchSigterm) {
+    process.once('SIGTERM', onTerminate);
+  }
   try {
     await runWatch({ ...context, shouldStop: () => stop.signal.aborted, signal: stop.signal });
   } finally {
     process.removeListener('SIGINT', onInterrupt);
+    process.removeListener('SIGTERM', onTerminate);
   }
   console.log(`log: ${context.logFile}`);
   return 0;
