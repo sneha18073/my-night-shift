@@ -26,7 +26,7 @@ Both agents are plain code tools wired into Omega workflows. No model provider i
 | Unattended run of at least 6 hours | `runs/[LOG FILE NAME].log`, from [START] to [END] UTC, [N] hours, [N] cycles, longest gap between cycles [N] minutes |
 | Morning report | `runs/morning-report.md` |
 | Pull-the-plug test | See [Try the pull-the-plug test](#try-the-pull-the-plug-test) below, and the demo video |
-| Demo video (3 minutes or less) | [VIDEO LINK] |
+| Demo video (3 minutes or less) | https://youtu.be/LsAuL-EMQYc?si=3Q2fbE8tcrMabNw6 |
 
 ## Setup
 
