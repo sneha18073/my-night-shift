@@ -8,7 +8,7 @@
     "test": "node --test --test-isolation=none"
   },
   "dependencies": {
-    "lodash": "^4.18.1",
+    "lodash": "4.17.15",
     "ms": "2.0.0",
     "semver": "5.7.1"
   }
