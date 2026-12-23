@@ -136,7 +136,7 @@ On Windows, create a Task Scheduler task that runs `npm.cmd start` in this folde
 - **What it does not do yet.** The updater does not hand code changes to Tirion (`tirion --prompt`), and it only watches the sample app's npm packages.
 - **SonarQube scans only `src/` and `test/`.** See `sonar-project.properties`.
 - Tests run with `--test-isolation=none`, so they work in environments that block child processes.
-
+- - Stopping the watch with Ctrl+C writes a report that calls itself a "snapshot".
 ## Layout
 
 | Path | Purpose |
